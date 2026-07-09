@@ -96,7 +96,7 @@ export function ActivityForm({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="categoryId" className={label}>
             Categoria
@@ -134,7 +134,7 @@ export function ActivityForm({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="frequencyType" className={label}>
             Frequência
@@ -193,7 +193,7 @@ export function ActivityForm({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="recommendedTime" className={label}>
             Horário recomendado

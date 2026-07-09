@@ -51,13 +51,15 @@ export default async function DashboardPage() {
       {/* Cabeçalho com stats à direita */}
       <div className="flex flex-wrap items-start justify-between gap-6">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight">Meu painel</h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Meu painel
+          </h1>
           <p className="mt-1 text-dim">
             Olá, {firstName} — vamos ter um dia produtivo!
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-6">
+        <div className="grid w-full grid-cols-2 gap-4 sm:flex sm:w-auto sm:items-center sm:gap-6">
           <Stat label="Concluídas" value={String(done)} up />
           <Stat label="Progresso" value={`${progress}%`} up accent />
           <Stat label="Pendentes" value={String(pending.length)} />
@@ -199,10 +201,10 @@ function Stat({
   accent?: boolean;
 }) {
   return (
-    <div className="text-right">
+    <div className="text-left sm:text-right">
       <p className="text-xs text-dim">{label}</p>
       <p
-        className={`flex items-center justify-end gap-1 text-2xl font-bold ${
+        className={`flex items-center justify-start gap-1 text-2xl font-bold sm:justify-end ${
           accent ? "text-neon" : "text-zinc-50"
         }`}
       >
