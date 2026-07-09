@@ -1,0 +1,104 @@
+// Sistema de Gestão da Operação Meteórico
+// Para migrar para PostgreSQL: troque provider para "postgresql" e ajuste DATABASE_URL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// role: ADMIN | OPERATOR | SUPERVISOR
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("OPERATOR")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  activitiesCreated  Activity[]      @relation("CreatedBy")
+  activitiesAssigned Activity[]      @relation("AssignedTo")
+  itemsCompleted     ChecklistItem[] @relation("CompletedBy")
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  activities Activity[]
+}
+
+// priority: LOW | MEDIUM | HIGH | CRITICAL
+// frequencyType: DAILY | WEEKDAYS | WEEKLY_DAYS (usa weekDays "0-6" separado por vírgula)
+model Activity {
+  id              String   @id @default(cuid())
+  title           String
+  description     String?
+  instructions    String?
+  priority        String   @default("MEDIUM")
+  frequencyType   String   @default("DAILY")
+  weekDays        String? // ex: "1,3,5" (0=domingo ... 6=sábado)
+  recommendedTime String? // "08:00"
+  deadlineTime    String? // "09:00"
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  assignedUserId String?
+  assignedUser   User?   @relation("AssignedTo", fields: [assignedUserId], references: [id], onDelete: SetNull)
+
+  createdById String
+  createdBy   User   @relation("CreatedBy", fields: [createdById], references: [id])
+
+  links          ActivityLink[]
+  checklistItems ChecklistItem[]
+}
+
+model ActivityLink {
+  id         String   @id @default(cuid())
+  title      String
+  url        String
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+}
+
+model DailyChecklist {
+  id          String   @id @default(cuid())
+  date        String   @unique // "YYYY-MM-DD"
+  generatedAt DateTime @default(now())
+
+  items ChecklistItem[]
+}
+
+// status: PENDING | DONE | LATE | SKIPPED
+model ChecklistItem {
+  id            String    @id @default(cuid())
+  status        String    @default("PENDING")
+  notes         String?
+  completedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  checklistId String
+  checklist   DailyChecklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  completedById String?
+  completedBy   User?   @relation("CompletedBy", fields: [completedById], references: [id], onDelete: SetNull)
+
+  @@unique([checklistId, activityId])
+}
